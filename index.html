@@ -38,7 +38,14 @@
 <div id="gpFields" class="special-fields hidden">
  <div class="grid2">
   <div class="field"><label for="gpMonths">Lama GP (bulan)</label><input id="gpMonths" type="number" min="1" max="599" value="3"></div>
-  <div class="field"><label for="gpMode">Perlakuan selama GP</label><select id="gpMode"><option value="interestOnly">Pokok ditunda, bunga dibayar</option><option value="deferSimple">Pokok &amp; bunga ditunda, bunga dibayar pada angsuran pertama setelah GP</option><option value="capitalize">Pokok &amp; bunga ditunda, bunga dikapitalisasi</option></select></div>
+  <div class="field">
+  <label for="gpMode">Skema Pembayaran Selama Grace Period</label>
+  <input
+    type="text"
+    value="Pokok ditunda, bunga dibayar"
+    readonly
+  >
+</div>
  </div><small class="hint">Tenor adalah masa angsuran setelah GP. GP ditambahkan di depan tenor, sehingga total masa kredit = GP + tenor angsuran.</small>
 </div>
 <div class="field"><label for="balloonEnabled">Balloon Payment (angsuran ringan)</label><select id="balloonEnabled"><option value="no">Tidak menggunakan Balloon Payment</option><option value="yes">Gunakan periode Balloon</option></select></div>
