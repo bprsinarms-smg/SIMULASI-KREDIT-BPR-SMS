@@ -1,7 +1,7 @@
 {
-  "name": "Credit Calculator Pro",
-  "short_name": "Credit Calc",
-  "description": "Professional Loan Simulation & Analysis",
+  "name": "SIMULASI KREDIT BPR SMS",
+  "short_name": "SIMULASI KREDIT SMS",
+  "description": "Hitung | Analisis | Rencana",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
