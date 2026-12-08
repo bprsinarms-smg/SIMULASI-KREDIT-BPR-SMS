@@ -9,3 +9,321 @@
 
 .balloon-row{background:#fffaf1}
 .gp-row{background:#f3f8fc}
+
+/* ==========================================
+   SIMULASI KREDIT BPR SMS
+   MOBILE RESPONSIVE UPGRADE
+   ========================================== */
+
+@media (max-width: 760px) {
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* HEADER */
+  .topbar {
+    height: 60px;
+    padding: 0 12px;
+  }
+
+  .brand {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brandmark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand strong {
+    font-size: 11px;
+    letter-spacing: .5px;
+  }
+
+  .brand small {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .topright {
+    gap: 5px;
+  }
+
+  /* NAVIGASI MOBILE */
+  .sidebar {
+    top: 60px;
+    padding: 8px 6px;
+    gap: 5px;
+    background: #ffffff;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav {
+    flex: 0 0 auto;
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    min-height: 40px;
+  }
+
+  .nav.active {
+    background: #edf2f6;
+    box-shadow: inset 0 -3px var(--gold);
+  }
+
+  /* AREA UTAMA */
+  main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 16px 12px 20px;
+  }
+
+  .pagehead {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .pagehead h1 {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .pagehead p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* FORM KREDIT */
+  .layout,
+  .prepay-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: 100%;
+  }
+
+  .input-panel {
+    position: static;
+  }
+
+  .panel {
+    min-width: 0;
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .panel-title {
+    gap: 10px;
+  }
+
+  .panel-title h2 {
+    font-size: 16px;
+  }
+
+  .field {
+    margin-bottom: 15px;
+  }
+
+  .field label {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    height: 46px;
+    font-size: 16px;
+    border-radius: 9px;
+    padding: 0 11px;
+  }
+
+  .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .sectionline {
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .special-fields {
+    padding: 11px;
+  }
+
+  .hint,
+  .field small {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  /* TOMBOL */
+  .btn {
+    min-height: 43px;
+    font-size: 13px;
+  }
+
+  .btn.full {
+    min-height: 48px;
+  }
+
+  /* HASIL SIMULASI */
+  .results {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .metric {
+    min-width: 0;
+    min-height: 100px;
+    padding: 12px 10px;
+    border-radius: 10px;
+  }
+
+  .metric span {
+    font-size: 9px;
+    letter-spacing: .5px;
+    line-height: 1.4;
+  }
+
+  .metric strong {
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .metric small {
+    font-size: 10px;
+  }
+
+  /* TABEL JADWAL ANGSURAN */
+  .schedule-panel {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+
+  .schedule-panel .panel-title {
+    padding: 0 12px;
+  }
+
+  .wrap-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .actions button {
+    flex: 1;
+    min-height: 42px;
+    font-size: 11px;
+  }
+
+  .tablewrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 900px;
+    font-size: 11px;
+  }
+
+  th, td {
+    padding: 11px 10px;
+  }
+
+  /* PERBANDINGAN */
+  .compare-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compare-card {
+    padding: 16px;
+  }
+
+  .bars {
+    gap: 8px;
+    overflow-x: auto;
+  }
+
+  /* PELUNASAN */
+  .prepay-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* RIWAYAT */
+  .history-item {
+    flex-wrap: wrap;
+    padding: 14px 0;
+  }
+
+  footer {
+    font-size: 10px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* HP SANGAT KECIL */
+@media (max-width: 380px) {
+
+  main {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .summary-grid {
+    gap: 6px;
+  }
+
+  .metric {
+    padding: 10px 8px;
+  }
+
+  .metric strong {
+    font-size: 13px;
+  }
+
+  .nav {
+    padding: 10px;
+    font-size: 11px;
+  }
+
+}
