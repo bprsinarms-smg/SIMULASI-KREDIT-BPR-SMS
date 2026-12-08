@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a"><meta name="description" content="Credit Calculator Pro - simulasi kredit flat, anuitas, dan efektif.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>Credit Calculator Pro</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><img class="brandmark" src="logo.svg" alt="Logo Credit Calculator Pro"><div><strong>CREDIT CALCULATOR <span>PRO</span></strong><small>PROFESSIONAL LOAN SIMULATION</small></div></div><div class="topright"><span class="offline"><i></i> Offline ready</span><button class="ghost" id="installBtn" hidden>Install App</button></div></header>
+<div class="shell">
+<aside class="sidebar">
+<div class="side-label">WORKSPACE</div>
+<button class="nav active" data-view="calculator">▦ <span>Kalkulator Kredit</span></button>
+<button class="nav" data-view="compare">⇄ <span>Perbandingan</span></button>
+<button class="nav" data-view="prepay">↘ <span>Pelunasan</span></button>
+<button class="nav" data-view="history">◷ <span>Riwayat Simulasi</span></button>
+<div class="side-note"><b>CCP</b><p>Simulasi kredit yang terstruktur, transparan, dan mudah diperiksa.</p><small>Versi 1.0 • Lokal</small></div>
+</aside>
+<main>
+<section id="view-calculator" class="view">
+<div class="pagehead"><div><div class="eyebrow">LOAN WORKBENCH</div><h1>Kalkulator Kredit</h1><p>Hitung angsuran dan susun jadwal pembayaran secara terperinci.</p></div><button class="btn secondary" id="resetBtn">↺ Reset</button></div>
+<div class="layout">
+<div class="panel input-panel">
+<div class="panel-title"><div><h2>Parameter Kredit</h2><p>Masukkan data simulasi</p></div><span class="step">01</span></div>
+<div class="field"><label for="principal">Plafon kredit (Rp)</label><input id="principal" type="text" inputmode="numeric" autocomplete="off" min="1" value="100000000"></div>
+<div class="grid2">
+<div class="field"><label for="rate">Suku bunga (%)</label><input id="rate" type="number" min="0" step="0.01" value="12"></div>
+<div class="field"><label for="rateUnit">Periode bunga</label><select id="rateUnit"><option value="annual">Per tahun (p.a.)</option><option value="monthly">Per bulan</option></select></div>
+</div>
+<div class="grid2">
+<div class="field"><label for="method">Metode perhitungan</label><select id="method"><option value="annuity">Anuitas</option><option value="flat">Flat</option><option value="effective">Efektif</option></select></div>
+<div class="field"><label for="tenor">Tenor angsuran anuitas (bulan)</label><input id="tenor" type="number" min="1" max="600" value="12"></div>
+</div>
+<div class="field"><label for="dayBasis">Dasar perhitungan bunga</label><select id="dayBasis"><option value="monthly">Bulanan (bunga tahunan ÷ 12)</option><option value="360">Harian Actual/360</option><option value="365">Harian Actual/365</option></select><small>Basis bulanan: bunga tahunan ÷ 12. GP dan periode Balloon ditambahkan di depan tenor anuitas.</small></div>
+<div class="sectionline">STRUKTUR PEMBAYARAN KHUSUS (OPSIONAL)</div>
+<div class="field"><label for="gpEnabled">Grace Period (GP)</label><select id="gpEnabled"><option value="no">Tidak menggunakan GP</option><option value="yes">Gunakan Grace Period</option></select></div>
+<div id="gpFields" class="special-fields hidden">
+ <div class="grid2">
+  <div class="field"><label for="gpMonths">Lama GP (bulan)</label><input id="gpMonths" type="number" min="1" max="599" value="3"></div>
+  <div class="field"><label for="gpMode">Perlakuan selama GP</label><select id="gpMode"><option value="interestOnly">Pokok ditunda, bunga dibayar</option><option value="deferSimple">Pokok &amp; bunga ditunda, bunga dibayar pada angsuran pertama setelah GP</option><option value="capitalize">Pokok &amp; bunga ditunda, bunga dikapitalisasi</option></select></div>
+ </div><small class="hint">Tenor adalah masa angsuran setelah GP. GP ditambahkan di depan tenor, sehingga total masa kredit = GP + tenor angsuran.</small>
+</div>
+<div class="field"><label for="balloonEnabled">Balloon Payment (angsuran ringan)</label><select id="balloonEnabled"><option value="no">Tidak menggunakan Balloon Payment</option><option value="yes">Gunakan periode Balloon</option></select></div>
+<div id="balloonFields" class="special-fields hidden">
+ <div class="grid2">
+  <div class="field"><label for="balloonMonths">Lama Balloon (bulan)</label><input id="balloonMonths" type="number" min="1" max="600" value="24"></div>
+  <div class="field"><label for="balloonPayment">Pembayaran selama Balloon (Rp/bulan)</label><input id="balloonPayment" type="text" inputmode="numeric" autocomplete="off" value="3000000"></div>
+ </div>
+ <small class="hint">Pembayaran Balloon mengurangi bunga berjalan terlebih dahulu. Jika lebih kecil dari bunga, selisih dicatat sebagai bunga tertunda dan ditagihkan satu kali pada angsuran anuitas pertama setelah Balloon. Jika lebih besar, kelebihannya mengurangi pokok.</small>
+</div>
+<div class="field"><label for="finalBalloonEnabled">Sisa pokok dibayar sekaligus di akhir (opsional)</label><select id="finalBalloonEnabled"><option value="no">Tidak ada sisa pokok akhir</option><option value="amount">Tentukan nominal Rupiah</option><option value="percent">Tentukan persentase plafon awal</option></select></div>
+<div id="finalBalloonFields" class="special-fields hidden">
+ <div class="field"><label id="finalBalloonLabel" for="finalBalloonValue">Nominal sisa pokok akhir (Rp)</label><input id="finalBalloonValue" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+ <small class="hint">Sisa pokok ini dibayar sekaligus pada jatuh tempo terakhir, terpisah dari bunga tertunda Balloon.</small>
+</div>
+<div class="grid2">
+<div class="field"><label for="disbursement">Tanggal pencairan</label><input id="disbursement" type="date"></div>
+<div class="field"><label for="firstDue">Angsuran pertama</label><input id="firstDue" type="date"></div>
+</div>
+<div class="sectionline">BIAYA KREDIT (OPSIONAL)</div>
+<div class="grid2">
+<div class="field"><label for="adminFee">Administrasi (Rp)</label><input id="adminFee" type="text" inputmode="numeric" autocomplete="off" min="0" value="0"></div>
+<div class="field"><label for="provision">Provisi (%)</label><input id="provision" type="number" min="0" step="0.01" value="0"></div>
+</div>
+<div class="field"><label for="insurance">Asuransi / biaya lain (Rp)</label><input id="insurance" type="text" inputmode="numeric" autocomplete="off" min="0" value="0"></div>
+<button class="btn primary full" id="calculateBtn">Hitung Simulasi <span>→</span></button>
+<div id="error" class="error" role="alert"></div>
+</div>
+<div class="results">
+<div class="summary-grid">
+<div class="metric primary-metric"><span>ANGSURAN PERTAMA</span><strong id="mInstallment">—</strong><small id="mMethod">—</small></div>
+<div class="metric"><span>TOTAL BUNGA</span><strong id="mInterest">—</strong><small>Selama tenor</small></div>
+<div class="metric"><span>TOTAL PEMBAYARAN</span><strong id="mTotal">—</strong><small>Pokok + bunga</small></div>
+<div class="metric"><span>PENERIMAAN BERSIH</span><strong id="mNet">—</strong><small>Setelah biaya awal</small></div>
+</div>
+<div class="panel schedule-panel">
+<div class="panel-title wrap-title"><div><h2>Jadwal Angsuran</h2><p id="scheduleCaption">Hasil simulasi akan muncul di sini</p></div><div class="actions"><button class="btn secondary small" id="csvBtn" disabled>↓ Excel / CSV</button><button class="btn secondary small" id="printBtn" disabled>▤ PDF</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Ke</th><th>Jatuh Tempo</th><th>Fase</th><th>Saldo Awal</th><th>Pokok</th><th>Bunga</th><th>Bunga Tertunda / Ditagihkan</th><th>Angsuran</th><th>Sisa Pokok Akhir</th><th>Saldo Akhir</th></tr></thead><tbody id="scheduleBody"><tr><td colspan="10" class="empty">Masukkan parameter lalu tekan Hitung Simulasi.</td></tr></tbody></table></div>
+<div class="table-foot" id="tableFoot"></div>
+</div>
+</div>
+</div>
+</section>
+<section id="view-compare" class="view hidden">
+<div class="pagehead"><div><div class="eyebrow">METHOD ANALYSIS</div><h1>Perbandingan Kredit</h1><p>Bandingkan Flat, Anuitas, dan Efektif dengan parameter yang sama.</p></div><button class="btn primary" id="compareBtn">Bandingkan →</button></div>
+<div class="panel"><div class="panel-title"><div><h2>Ringkasan Perbandingan</h2><p>Gunakan parameter pada menu Kalkulator Kredit.</p></div></div><div id="compareResults" class="compare-grid"><div class="empty">Jalankan simulasi terlebih dahulu.</div></div></div>
+<div class="panel chart-panel"><h2>Profil angsuran</h2><div id="compareChart" class="bars"></div></div>
+</section>
+<section id="view-prepay" class="view hidden">
+<div class="pagehead"><div><div class="eyebrow">EARLY SETTLEMENT</div><h1>Simulasi Pelunasan</h1><p>Uji dampak pembayaran pokok tambahan terhadap sisa kredit.</p></div></div>
+<div class="layout prepay-layout"><div class="panel">
+<div class="panel-title"><div><h2>Parameter Pelunasan</h2><p>Gunakan hasil simulasi terakhir.</p></div></div>
+<div class="field"><label for="settlementType">Jenis pelunasan</label><select id="settlementType"><option value="partial">Pelunasan sebagian</option><option value="full">Pelunasan seluruhnya</option></select></div><div class="field"><label for="prepayPeriod">Dilakukan setelah angsuran ke-</label><input id="prepayPeriod" type="number" min="1" value="3"></div><div class="field"><label for="settlementDate">Tanggal pelunasan penuh (opsional)</label><input id="settlementDate" type="date"></div>
+<div class="field"><label for="prepayAmount">Pembayaran pokok tambahan (Rp)</label><input id="prepayAmount" type="text" inputmode="numeric" autocomplete="off" min="1" value="10000000"></div>
+<div class="field"><label for="prepayMode">Strategi setelah pelunasan sebagian</label><select id="prepayMode"><option value="installment">Pertahankan tenor, hitung ulang angsuran</option><option value="tenor">Pertahankan angsuran, percepat lunas</option></select></div>
+<div class="field"><label for="penalty">Biaya / penalti pelunasan (Rp)</label><input id="penalty" type="text" inputmode="numeric" autocomplete="off" min="0" value="0"></div>
+<button class="btn primary full" id="prepayBtn">Hitung Pelunasan</button><div id="prepayError" class="error"></div>
+</div><div class="panel" id="prepayResult"><div class="empty">Hasil pelunasan akan ditampilkan di sini.</div></div></div>
+</section>
+<section id="view-history" class="view hidden">
+<div class="pagehead"><div><div class="eyebrow">LOCAL ARCHIVE</div><h1>Riwayat Simulasi</h1><p>Riwayat disimpan pada perangkat ini.</p></div><button class="btn secondary" id="clearHistory">Hapus Riwayat</button></div>
+<div class="panel"><div id="historyList" class="history-list"><div class="empty">Belum ada riwayat simulasi.</div></div></div>
+</section>
+<footer> CREDIT CALCULATOR PRO <span>•</span> Hasil simulasi merupakan estimasi dan perlu disesuaikan dengan kebijakan kredit lembaga masing-masing.</footer>
+</main></div>
+<script src="app.js"></script>
+</body></html>
