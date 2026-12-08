@@ -25,7 +25,6 @@ function pmtVariable(P,rates,balloon=0){
 }
 function structureSettings(P,tenor){
  const gp=$('gpEnabled').value==='yes'?num('gpMonths'):0;
- const gpMode=$('gpMode').value;
  const balloonMonths=$('balloonEnabled').value==='yes'?num('balloonMonths'):0;
  const balloonPayment=$('balloonEnabled').value==='yes'?num('balloonPayment'):0;
  const finalMode=$('finalBalloonEnabled').value;
@@ -35,22 +34,34 @@ function structureSettings(P,tenor){
  if(gp>600||balloonMonths>600||gp+balloonMonths+tenor>1200)throw Error('Total periode kredit terlalu panjang (maksimal 1.200 bulan).');
  if(balloonMonths>0&&balloonPayment<0)throw Error('Pembayaran Balloon tidak valid.');
  if(finalBalloon<0||!Number.isFinite(finalBalloon)||finalBalloon>P)throw Error('Sisa pokok akhir tidak valid atau melebihi plafon.');
- return {gp,gpMode,balloonMonths,balloonPayment,finalBalloon,finalMode};
+ return {gp,balloonMonths,balloonPayment,finalBalloon,finalMode};
 }
 function buildSchedule(method,P,tenor,firstDate,startDate,opts={}){
- const cfg=structureSettings(P,tenor),gp=cfg.gp,bp=cfg.balloonMonths,totalPeriods=gp+bp+tenor;
- const rates=[],dates=[];let prev=startDate;
- for(let i=1;i<=totalPeriods;i++){let d=iso(dateAddMonths(firstDate,i-1));dates.push(d);rates.push(periodRate(prev,d));prev=d}
- let bal=P,rows=[],deferredInterest=0,totalInterest=0;
- // Grace Period: masa tenggang berada di depan tenor angsuran.
- for(let i=0;i<gp;i++){
-  const opening=bal,interest=opening*rates[i];totalInterest+=interest;
-  let payment=0,capitalized=0;
-  if(cfg.gpMode==='interestOnly')payment=interest;
-  else if(cfg.gpMode==='deferSimple')deferredInterest+=interest;
-  else {capitalized=interest;bal+=interest;}
-  rows.push({n:i+1,date:dates[i],opening,principal:0,interest,payment,extra:0,balloon:0,closing:bal,phase:'Grace Period',capitalized,deferredBalance:deferredInterest,deferredCharge:0});
- }
+ // Grace Period: pokok ditunda, bunga dibayar setiap bulan.
+for(let i=0;i<gp;i++){
+
+  const opening=bal;
+  const interest=opening*rates[i];
+
+  totalInterest+=interest;
+
+  rows.push({
+    n:i+1,
+    date:dates[i],
+    opening,
+    principal:0,
+    interest,
+    payment:interest,
+    extra:0,
+    balloon:0,
+    closing:bal,
+    phase:'Grace Period',
+    capitalized:0,
+    deferredBalance:0,
+    deferredCharge:0
+  });
+
+}
  // Balloon period: pembayaran parsial bunga; kekurangan menjadi bunga tertunda, bukan pokok.
  for(let j=0;j<bp;j++){
   const i=gp+j,opening=bal,interest=opening*rates[i];totalInterest+=interest;
@@ -121,7 +132,7 @@ $('finalBalloonEnabled').onchange=()=>{const mode=$('finalBalloonEnabled').value
 $('finalBalloonValue').addEventListener('focus',()=>{if($('finalBalloonEnabled').value!=='percent')$('finalBalloonValue').value=String($('finalBalloonValue').value).replace(/[^0-9-]/g,'');});
 $('finalBalloonValue').addEventListener('blur',()=>{if($('finalBalloonEnabled').value!=='percent')formatMoneyInput($('finalBalloonValue'));});
 $('calculateBtn').onclick=()=>{try{$('error').textContent='';let s=calculate($('method').value);render(s)}catch(e){$('error').textContent=e.message}};
-$('resetBtn').onclick=()=>{['principal','rate','tenor','adminFee','provision','insurance'].forEach((id,i)=>$(id).value=[100000000,12,12,0,0,0][i]);moneyIds.forEach(id=>formatMoneyInput($(id)));$('gpEnabled').value='no';$('gpMonths').value=3;$('gpMode').value='interestOnly';$('balloonEnabled').value='no';$('balloonMonths').value=24;$('balloonPayment').value='3000000';formatMoneyInput($('balloonPayment'));$('finalBalloonEnabled').value='no';$('finalBalloonValue').value='0';formatMoneyInput($('finalBalloonValue'));$('gpFields').classList.add('hidden');$('balloonFields').classList.add('hidden');$('finalBalloonFields').classList.add('hidden');$('rateUnit').value='annual';$('method').value='annuity';$('dayBasis').value='monthly';$('error').textContent='';$('scheduleBody').innerHTML='<tr><td colspan="10" class="empty">Masukkan parameter lalu tekan Hitung Simulasi.</td></tr>';current=null;['mInstallment','mInterest','mTotal','mNet'].forEach(id=>$(id).textContent='—');$('csvBtn').disabled=true;$('printBtn').disabled=true};
+$('resetBtn').onclick=()=>{['principal','rate','tenor','adminFee','provision','insurance'].forEach((id,i)=>$(id).value=[100000000,12,12,0,0,0][i]);moneyIds.forEach(id=>formatMoneyInput($(id)));$('gpEnabled').value='no';$('gpMonths').value=3;$('balloonEnabled').value='no';$('balloonMonths').value=24;$('balloonPayment').value='3000000';formatMoneyInput($('balloonPayment'));$('finalBalloonEnabled').value='no';$('finalBalloonValue').value='0';formatMoneyInput($('finalBalloonValue'));$('gpFields').classList.add('hidden');$('balloonFields').classList.add('hidden');$('finalBalloonFields').classList.add('hidden');$('rateUnit').value='annual';$('method').value='annuity';$('dayBasis').value='monthly';$('error').textContent='';$('scheduleBody').innerHTML='<tr><td colspan="10" class="empty">Masukkan parameter lalu tekan Hitung Simulasi.</td></tr>';current=null;['mInstallment','mInterest','mTotal','mNet'].forEach(id=>$(id).textContent='—');$('csvBtn').disabled=true;$('printBtn').disabled=true};
 function csvExport(){if(!current)return;let rows=[['No','Tanggal Jatuh Tempo','Fase','Saldo Awal','Pokok','Bunga Periode','Bunga Tertunda','Angsuran Tunai','Pembayaran Tambahan','Balloon Payment','Saldo Akhir'],...current.rows.map(r=>[r.n,r.date,r.phase,round(r.opening),round(r.principal),round(r.interest),round(r.deferredCharge||r.deferredBalance||0),round(r.payment),round(r.extra),round(r.balloon),round(r.closing)])];let csv='\ufeff'+rows.map(r=>r.join(';')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='SIMULASI-KREDIT-PRO-jadwal.csv';a.click();URL.revokeObjectURL(a.href)}
 $('csvBtn').onclick=csvExport;$('printBtn').onclick=()=>window.print();
 function switchView(name){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$('view-'+name).classList.remove('hidden');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='history')renderHistory()}
